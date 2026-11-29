@@ -87,6 +87,14 @@ class MainActivity : ComponentActivity() {
                                 Spacer(Modifier.height(8.dp))
                                 Text("Total attempts: $totalAttempts")
                                 Text("Correct answers: $totalCorrect")
+                                val accuracyText = if (totalAttempts == 0) {
+                                    "No answers yet"
+                                } else {
+                                    val accuracy = 100L * totalCorrect / totalAttempts
+                                    "$accuracy%"
+                                }
+
+                                Text("Accuracy: $accuracyText")
                             }
                         }
                     }
