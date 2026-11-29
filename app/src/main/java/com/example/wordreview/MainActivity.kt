@@ -69,6 +69,13 @@ class MainActivity : ComponentActivity() {
                                 Text("Learning progress controls will appear here.")
                             }
                         }
+                        composable("statistics") {
+                            Column(modifier = Modifier.padding(24.dp)) {
+                                Text("Statistics", style = MaterialTheme.typography.headlineLarge)
+                                Spacer(Modifier.height(8.dp))
+                                Text("Your practice results will appear here.")
+                            }
+                        }
                     }
                 }
             }
