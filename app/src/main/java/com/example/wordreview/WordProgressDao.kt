@@ -13,6 +13,9 @@ interface WordProgressDao {
     @Query("SELECT * FROM word_progress ORDER BY word")
     fun observeProgress(): Flow<List<WordProgress>>
 
+    @Query("DELETE FROM word_progress")
+    suspend fun clearProgress()
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIfMissing(progress: WordProgress)
 
