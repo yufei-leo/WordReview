@@ -1,0 +1,176 @@
+package com.example.wordreview
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.wordreview.ui.theme.WordReviewTheme
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            WordReviewTheme {
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    val navController = rememberNavController()
+
+                    NavHost(
+                        navController = navController,
+                        startDestination = "home",
+                        modifier = Modifier.padding(innerPadding)
+                    ) {
+                        composable("home") {
+                            HomeScreen(
+                                onStartPractice = { navController.navigate("practice") }
+                            )
+                        }
+
+                        composable("practice") {
+                            PracticeScreen(
+                                onBackToHome = { navController.popBackStack() }
+                            )
+                        }
+                        composable("settings") {
+                            Column(modifier = Modifier.padding(24.dp)) {
+                                Text("Settings", style = MaterialTheme.typography.headlineLarge)
+                                Spacer(Modifier.height(8.dp))
+                                Text("Learning progress controls will appear here.")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PracticeScreen(
+    onBackToHome: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var questionIndex by rememberSaveable { mutableStateOf(0) }
+    var selectedAnswer by rememberSaveable { mutableStateOf<Int?>(null) }
+    var submitted by rememberSaveable { mutableStateOf(false) }
+    var score by rememberSaveable { mutableStateOf(0) }
+
+    val totalQuestions = practiceQuestions.size
+
+    Column(modifier = modifier.padding(24.dp)) {
+        if (questionIndex == totalQuestions) {
+            Text("Practice complete", style = MaterialTheme.typography.headlineLarge)
+            Spacer(Modifier.height(8.dp))
+            Text("You got $score out of $totalQuestions correct.")
+            Spacer(Modifier.height(16.dp))
+            Button(onClick = onBackToHome) {
+                Text("Back to home")
+            }
+        } else {
+            val question = practiceQuestions[questionIndex]
+
+            Text("Question ${questionIndex + 1} of $totalQuestions")
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "What does '${question.word}' mean?",
+                style = MaterialTheme.typography.headlineSmall
+            )
+            Spacer(Modifier.height(12.dp))
+
+            question.options.forEachIndexed { index, option ->
+                OutlinedButton(
+                    onClick = { selectedAnswer = index },
+                    enabled = !submitted
+                ) {
+                    Text(if (selectedAnswer == index) "Selected: $option" else option)
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            if (!submitted) {
+                Button(
+                    enabled = selectedAnswer != null,
+                    onClick = {
+                        val answer = selectedAnswer
+                        if (answer != null && !submitted) {
+                            if (question.isCorrect(answer)) score += 1
+                            submitted = true
+                        }
+                    }
+                ) {
+                    Text("Submit answer")
+                }
+            } else {
+                val correctMeaning = question.options[question.correctIndex]
+                Text(
+                    if (selectedAnswer == question.correctIndex) {
+                        "Correct!"
+                    } else {
+                        "Incorrect. Correct answer: $correctMeaning"
+                    }
+                )
+                Spacer(Modifier.height(8.dp))
+                Button(onClick = {
+                    questionIndex += 1
+                    selectedAnswer = null
+                    submitted = false
+                }) {
+                    Text(
+                        if (questionIndex == practiceQuestions.lastIndex) {
+                            "See results"
+                        } else {
+                            "Next question"
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GreetingPreview() {
+    WordReviewTheme {
+        PracticeScreen(onBackToHome = {})
+    }
+}
+
+@Composable
+fun HomeScreen(
+    onStartPractice: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.padding(24.dp)) {
+        Text("WordReview", style = MaterialTheme.typography.headlineLarge)
+        Spacer(Modifier.height(8.dp))
+        Text("Practise English vocabulary and review difficult words.")
+        Spacer(Modifier.height(16.dp))
+
+        Button(onClick = onStartPractice) {
+            Text("Start practice")
+        }
+    }
+}
