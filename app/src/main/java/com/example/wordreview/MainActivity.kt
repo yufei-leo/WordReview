@@ -43,9 +43,18 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding)
                     ) {
                         composable("home") {
-                            HomeScreen(
-                                onStartPractice = { navController.navigate("practice") }
-                            )
+                            Column {
+                                HomeScreen(
+                                    onStartPractice = { navController.navigate("practice") }
+                                )
+
+                                OutlinedButton(
+                                    onClick = { navController.navigate("settings") },
+                                    modifier = Modifier.padding(horizontal = 24.dp)
+                                ) {
+                                    Text("Settings")
+                                }
+                            }
                         }
 
                         composable("practice") {
