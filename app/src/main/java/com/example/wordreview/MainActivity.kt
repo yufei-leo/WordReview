@@ -37,22 +37,28 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import org.json.JSONException
 import java.io.IOException
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val progressViewModel = ViewModelProvider(
+            this,
+            viewModelFactory {
+                initializer {
+                    val database = WordReviewDatabase.getInstance(applicationContext)
+                    val repository = WordProgressRepository(database.wordProgressDao())
+                    WordProgressViewModel(repository)
+                }
+            }
+        )[WordProgressViewModel::class.java]
         setContent {
             WordReviewTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val navController = rememberNavController()
-                    val appContext = LocalContext.current.applicationContext
-                    val progressRepository = remember(appContext) {
-                        WordProgressRepository(
-                            WordReviewDatabase.getInstance(appContext).wordProgressDao()
-                        )
-                    }
-                    val progressScope = rememberCoroutineScope()
 
                     NavHost(
                         navController = navController,
@@ -84,9 +90,7 @@ class MainActivity : ComponentActivity() {
                             PracticeScreen(
                                 onBackToHome = { navController.popBackStack() },
                                 onAnswerSubmitted = { word, isCorrect ->
-                                    progressScope.launch {
-                                        progressRepository.recordAnswer(word, isCorrect)
-                                    }
+                                    progressViewModel.recordAnswer(word, isCorrect)
                                 }
                             )
                         }
@@ -114,9 +118,7 @@ class MainActivity : ComponentActivity() {
                                     confirmButton = {
                                         TextButton(onClick = {
                                             showClearDialog = false
-                                            progressScope.launch {
-                                                progressRepository.clearProgress()
-                                            }
+                                            progressViewModel.clearProgress()
                                         }) {
                                             Text("Clear")
                                         }
@@ -130,10 +132,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         composable("statistics") {
-                            val progressFlow = remember(progressRepository) {
-                                progressRepository.observeProgress()
-                            }
-                            val progress by progressFlow.collectAsState(initial = emptyList())
+                            val progress by progressViewModel.progress.collectAsState(initial = emptyList())
 
                             val totalAttempts = progress.sumOf { it.attemptCount }
                             val totalCorrect = progress.sumOf { it.correctCount }
