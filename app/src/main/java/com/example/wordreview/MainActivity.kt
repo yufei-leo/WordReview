@@ -32,6 +32,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,10 +88,42 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         composable("settings") {
+                            var showClearDialog by rememberSaveable { mutableStateOf(false) }
+
                             Column(modifier = Modifier.padding(24.dp)) {
                                 Text("Settings", style = MaterialTheme.typography.headlineLarge)
                                 Spacer(Modifier.height(8.dp))
-                                Text("Learning progress controls will appear here.")
+                                Text("WordReview saves attempt and correct-answer counts for each word.")
+                                Spacer(Modifier.height(16.dp))
+
+                                OutlinedButton(onClick = { showClearDialog = true }) {
+                                    Text("Clear learning progress")
+                                }
+                            }
+
+                            if (showClearDialog) {
+                                AlertDialog(
+                                    onDismissRequest = { showClearDialog = false },
+                                    title = { Text("Clear learning progress?") },
+                                    text = {
+                                        Text("This will delete all saved practice statistics.")
+                                    },
+                                    confirmButton = {
+                                        TextButton(onClick = {
+                                            showClearDialog = false
+                                            progressScope.launch {
+                                                progressRepository.clearProgress()
+                                            }
+                                        }) {
+                                            Text("Clear")
+                                        }
+                                    },
+                                    dismissButton = {
+                                        TextButton(onClick = { showClearDialog = false }) {
+                                            Text("Cancel")
+                                        }
+                                    }
+                                )
                             }
                         }
                         composable("statistics") {
