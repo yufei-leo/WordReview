@@ -36,6 +36,8 @@ class MainActivity : ComponentActivity() {
             WordReviewTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val navController = rememberNavController()
+                    var totalAttempts by rememberSaveable { mutableStateOf(0) }
+                    var totalCorrect by rememberSaveable { mutableStateOf(0) }
 
                     NavHost(
                         navController = navController,
@@ -65,7 +67,11 @@ class MainActivity : ComponentActivity() {
 
                         composable("practice") {
                             PracticeScreen(
-                                onBackToHome = { navController.popBackStack() }
+                                onBackToHome = { navController.popBackStack() },
+                                onAnswerSubmitted = { _, isCorrect ->
+                                    totalAttempts += 1
+                                    if (isCorrect) totalCorrect += 1
+                                }
                             )
                         }
                         composable("settings") {
@@ -79,7 +85,8 @@ class MainActivity : ComponentActivity() {
                             Column(modifier = Modifier.padding(24.dp)) {
                                 Text("Statistics", style = MaterialTheme.typography.headlineLarge)
                                 Spacer(Modifier.height(8.dp))
-                                Text("Your practice results will appear here.")
+                                Text("Total attempts: $totalAttempts")
+                                Text("Correct answers: $totalCorrect")
                             }
                         }
                     }
