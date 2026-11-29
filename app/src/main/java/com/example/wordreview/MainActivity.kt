@@ -112,6 +112,22 @@ class MainActivity : ComponentActivity() {
                                 Text("Total attempts: $totalAttempts")
                                 Text("Correct answers: $totalCorrect")
                                 Text("Accuracy: $accuracyText")
+                                Spacer(Modifier.height(20.dp))
+                                Text("Words to review", style = MaterialTheme.typography.titleLarge)
+
+                                val wordsToReview = progress
+                                    .filter { it.attemptCount > it.correctCount }
+                                    .sortedByDescending { it.attemptCount - it.correctCount }
+                                    .take(3)
+
+                                if (wordsToReview.isEmpty()) {
+                                    Text("No missed words yet.")
+                                } else {
+                                    wordsToReview.forEach { item ->
+                                        val mistakes = item.attemptCount - item.correctCount
+                                        Text("${item.word}: $mistakes incorrect out of ${item.attemptCount} attempts")
+                                    }
+                                }
                             }
                         }
                     }
