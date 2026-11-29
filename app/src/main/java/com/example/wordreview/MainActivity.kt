@@ -92,7 +92,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun PracticeScreen(
     onBackToHome: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAnswerSubmitted: (word: String, isCorrect: Boolean) -> Unit = { _, _ -> }
 ) {
     var questionIndex by rememberSaveable { mutableStateOf(0) }
     var selectedAnswer by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -137,7 +138,9 @@ fun PracticeScreen(
                     onClick = {
                         val answer = selectedAnswer
                         if (answer != null && !submitted) {
-                            if (question.isCorrect(answer)) score += 1
+                            val isCorrect = question.isCorrect(answer)
+                            if (isCorrect) score += 1
+                            onAnswerSubmitted(question.word, isCorrect)
                             submitted = true
                         }
                     }
