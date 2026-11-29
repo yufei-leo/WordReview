@@ -27,6 +27,10 @@ import androidx.compose.runtime.setValue
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,6 +42,13 @@ class MainActivity : ComponentActivity() {
                     val navController = rememberNavController()
                     var totalAttempts by rememberSaveable { mutableStateOf(0) }
                     var totalCorrect by rememberSaveable { mutableStateOf(0) }
+                    val appContext = LocalContext.current.applicationContext
+                    val progressRepository = remember(appContext) {
+                        WordProgressRepository(
+                            WordReviewDatabase.getInstance(appContext).wordProgressDao()
+                        )
+                    }
+                    val progressScope = rememberCoroutineScope()
 
                     NavHost(
                         navController = navController,
@@ -68,9 +79,13 @@ class MainActivity : ComponentActivity() {
                         composable("practice") {
                             PracticeScreen(
                                 onBackToHome = { navController.popBackStack() },
-                                onAnswerSubmitted = { _, isCorrect ->
+                                onAnswerSubmitted = { word, isCorrect ->
                                     totalAttempts += 1
                                     if (isCorrect) totalCorrect += 1
+
+                                    progressScope.launch {
+                                        progressRepository.recordAnswer(word, isCorrect)
+                                    }
                                 }
                             )
                         }
