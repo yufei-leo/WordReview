@@ -10,4 +10,8 @@ class WordProgressRepository(private val dao: WordProgressDao) {
     suspend fun recordAnswer(word: String, isCorrect: Boolean) {
         dao.recordAnswer(word, isCorrect)
     }
+
+    suspend fun clearProgress() {
+        dao.clearProgress()
+    }
 }
