@@ -54,6 +54,12 @@ class MainActivity : ComponentActivity() {
                                 ) {
                                     Text("Settings")
                                 }
+                                OutlinedButton(
+                                    onClick = { navController.navigate("statistics") },
+                                    modifier = Modifier.padding(horizontal = 24.dp)
+                                ) {
+                                    Text("Statistics")
+                                }
                             }
                         }
 
