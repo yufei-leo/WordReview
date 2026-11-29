@@ -34,6 +34,9 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import org.json.JSONException
+import java.io.IOException
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -195,6 +198,23 @@ fun PracticeScreen(
             }
         } else {
             val question = practiceQuestions[questionIndex]
+            val dictionaryApi = remember { DictionaryApi() }
+            var lookupRequested by remember(question.word) { mutableStateOf(false) }
+            var onlineDefinition by remember(question.word) {
+                mutableStateOf<String?>(null)
+            }
+
+            LaunchedEffect(question.word, lookupRequested) {
+                if (lookupRequested) {
+                    onlineDefinition = try {
+                        dictionaryApi.fetchDefinition(question.word)
+                    } catch (_: IOException) {
+                        "Online definition unavailable. You can still continue."
+                    } catch (_: JSONException) {
+                        "The dictionary returned an unreadable response."
+                    }
+                }
+            }
 
             Text("Question ${questionIndex + 1} of $totalQuestions")
             Spacer(Modifier.height(8.dp))
@@ -238,6 +258,13 @@ fun PracticeScreen(
                         "Incorrect. Correct answer: $correctMeaning"
                     }
                 )
+                if (!lookupRequested) {
+                    OutlinedButton(onClick = { lookupRequested = true }) {
+                        Text("Look up definition")
+                    }
+                } else {
+                    Text(onlineDefinition ?: "Loading definition...")
+                }
                 Spacer(Modifier.height(8.dp))
                 Button(onClick = {
                     questionIndex += 1
